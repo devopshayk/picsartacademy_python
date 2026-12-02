@@ -146,3 +146,90 @@
 # print(a, b)
 
 
+#  def outer_func():
+#      name = "Pythonista"
+#      def inner_func():
+#          print(f"Hello, {name}!")
+#      return inner_func()
+
+
+#  outer_func()
+
+#  greeter = outer_func()
+#  print(greeter)
+
+
+# num = 99
+# def f1():
+#     global num
+#     num = 88
+#     def f2():
+#         global num
+#         print(num, end=" | ")
+#         num = 77
+#     f2()
+#     print(num, end=" | ")
+# f1()
+# print(num)
+
+
+# ls = ['habf', 'afnioa']
+
+
+from functools import reduce
+
+products = [
+    {"name": "Laptop", "price": 450_000, "stock": 3},
+    {"name": "Mouse", "price": 8_000, "stock": 0},
+    {"name": "Monitor", "price": 120_000, "stock": 5},
+    {"name": "Keyboard", "price": 18_000, "stock": 7},
+]
+
+
+def make_price_filter(min_price):
+    def price_filter(product):
+        return product["price"] >= min_price
+
+    return price_filter
+
+
+def apply_to_all(function, items):
+    result = []
+
+    for item in items:
+        result.append(function(item))
+
+    return result
+
+
+def build_report(records, *, min_price=0):
+    available = list(filter(lambda p: p["stock"] > 0, records))
+
+    price_filter = make_price_filter(min_price)
+    selected = list(filter(price_filter, available))
+
+    available_names = list(map(lambda p: p["name"], selected))
+
+    sorted_products = sorted(selected, key=lambda p: p["price"])
+    sorted_names = list(map(lambda p: p["name"], sorted_products))
+
+    prices = apply_to_all(lambda p: p["price"], selected)
+
+    total = reduce(lambda a, b: a + b, prices, 0)
+
+    cheapest = min(selected, key=lambda p: p["price"])["name"] if selected else None
+    most_expensive = max(selected, key=lambda p: p["price"])["name"] if selected else None
+
+    return {
+        "available_names": available_names,
+        "sorted_names": sorted_names,
+        "prices": prices,
+        "total": total,
+        "cheapest": cheapest,
+        "most_expensive": most_expensive,
+    }
+
+
+report = build_report(products, min_price=100_000)
+
+print(report)
